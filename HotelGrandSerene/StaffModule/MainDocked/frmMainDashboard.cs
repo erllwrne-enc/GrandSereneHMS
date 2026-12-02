@@ -3,6 +3,8 @@ using HotelGrandSerene.DashboardModule.UserControlNavigation;
 using HotelGrandSerene.StaffModule.ModalPopup;
 using HotelGrandSerene.StaffModule.UserControlNavigation;
 using GrandSereneHotel.LoginModule;
+using GrandSereneHotel.DatabaseAccess;
+using System.Drawing.Drawing2D;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -13,6 +15,9 @@ namespace GrandSereneHotel.DashboardModule.MainDocked
     {
         // Real-time clock timer field
         private Timer clockTimer;
+        private Label lblNotifBadge;      // the little red number on the bell
+        private Timer notifTimer;         // checks for new customer bookings
+        private int lastPendingCount = 0;
 
         // Tracks whether the user intentionally signed out to prevent Application.Exit() on close
         private bool isLoggingOut = false;
@@ -36,6 +41,7 @@ namespace GrandSereneHotel.DashboardModule.MainDocked
             // 3. Trigger default startup view
             Guna.UI2.WinForms.Guna2Button firstTab = ApplyRoleAccess();
             if (firstTab != null) firstTab.PerformClick();     // e.g. Housekeeping opens on Rooms
+            SetupNotifications();
         }
 
         private Guna.UI2.WinForms.Guna2Button ApplyRoleAccess()
@@ -207,6 +213,11 @@ namespace GrandSereneHotel.DashboardModule.MainDocked
                     clockTimer.Stop();
                     clockTimer.Dispose();
                 }
+                if (notifTimer != null)
+                {
+                    notifTimer.Stop();
+                    notifTimer.Dispose();
+                }
 
                 // Open new login form instance
                 GrandSereneHotel.LoginModule.frmLogin loginForm = new GrandSereneHotel.LoginModule.frmLogin();
@@ -242,7 +253,102 @@ namespace GrandSereneHotel.DashboardModule.MainDocked
         private void ucDashboardHome_Load(object sender, EventArgs e) { }
         private void lblCurrentDate_Click(object sender, EventArgs e) { }
         private void pnlLeftpanel_Paint(object sender, PaintEventArgs e) { }
-        private void PicNotif_Click(object sender, EventArgs e) { }
+        private void PicNotif_Click(object sender, EventArgs e)
+        {
+            ShowCustomerBookings();
+        }
+
+        private void SetupNotifications()
+        {
+            // Housekeeping has no Reservations tab, so no bell either
+            PicNotif.Visible = CurrentUser.CanViewReservations;
+            if (!CurrentUser.CanViewReservations) return;
+
+            PicNotif.Cursor = Cursors.Hand;
+
+            lblNotifBadge = new Label();
+            lblNotifBadge.AutoSize = false;
+            lblNotifBadge.Size = new Size(20, 20);
+            lblNotifBadge.BackColor = Color.FromArgb(220, 38, 38);
+            lblNotifBadge.ForeColor = Color.White;
+            lblNotifBadge.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
+            lblNotifBadge.TextAlign = ContentAlignment.MiddleCenter;
+            lblNotifBadge.Cursor = Cursors.Hand;
+            lblNotifBadge.Location = new Point(PicNotif.Right - 12, PicNotif.Top - 8);
+            lblNotifBadge.Visible = false;
+            using (GraphicsPath circle = new GraphicsPath())
+            {
+                circle.AddEllipse(0, 0, 20, 20);
+                lblNotifBadge.Region = new Region(circle);   // makes the label round
+            }
+            lblNotifBadge.Click += (s, e) => ShowCustomerBookings();
+            PicNotif.Parent.Controls.Add(lblNotifBadge);
+            lblNotifBadge.BringToFront();
+
+            notifTimer = new Timer();
+            notifTimer.Interval = 15000;                     // every 15 seconds
+            notifTimer.Tick += (s, e) => RefreshNotificationBadge(true);
+            notifTimer.Start();
+
+            RefreshNotificationBadge(false);
+        }
+
+        private void RefreshNotificationBadge(bool playSoundOnNew)
+        {
+            if (lblNotifBadge == null) return;
+            try
+            {
+                int count = CustomerBookingService.CountPending();
+                lblNotifBadge.Text = count > 9 ? "9+" : count.ToString();
+                lblNotifBadge.Visible = count > 0;
+
+                if (playSoundOnNew && count > lastPendingCount)
+                    System.Media.SystemSounds.Asterisk.Play();   // a new booking just arrived
+
+                lastPendingCount = count;
+            }
+            catch
+            {
+                // A failed check must never interrupt the staff - it simply tries again in 15 seconds.
+                // (If the bell never shows a number, run 06_customer_bookings.sql.)
+            }
+        }
+
+        private void ShowCustomerBookings()
+        {
+            Form overlay = new Form
+            {
+                FormBorderStyle = FormBorderStyle.None,
+                BackColor = Color.Black,
+                Opacity = 0.50,
+                ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual
+            };
+            overlay.Size = this.Size;
+            overlay.Location = this.Location;
+            overlay.Show(this);
+
+            bool changed = false;
+            try
+            {
+                using (frmCustomerBookings dlg = new frmCustomerBookings())
+                {
+                    dlg.StartPosition = FormStartPosition.CenterParent;
+                    dlg.ShowDialog(overlay);
+                    changed = dlg.ChangedAnything;
+                }
+            }
+            finally
+            {
+                overlay.Dispose();
+            }
+
+            RefreshNotificationBadge(false);
+
+            // If the Reservations tab is open, refresh it so the new statuses show
+            if (changed && pnlDashmain.Controls.Count > 0 && pnlDashmain.Controls[0] is ucReservation)
+                LoadView(new ucReservation());
+        }
 
         #endregion
 

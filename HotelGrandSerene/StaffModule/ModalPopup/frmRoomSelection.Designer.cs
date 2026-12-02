@@ -523,7 +523,7 @@
             this.btnAdultMinus.Size = new System.Drawing.Size(30, 37);
             this.btnAdultMinus.TabIndex = 4;
             this.btnAdultMinus.Text = "-";
-            this.btnAdultMinus.Click += new System.EventHandler(this.btnRoomsMinus_Click);
+            this.btnAdultMinus.Click += new System.EventHandler(this.btnAdultMinus_Click);
             // 
             // btnRoomsMinus
             // 

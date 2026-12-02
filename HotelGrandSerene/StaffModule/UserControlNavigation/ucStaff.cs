@@ -113,7 +113,7 @@ namespace HotelGrandSerene.DashboardModule.UserControlNavigation
                                 string sinceYear = "2024";
 
                                 bool isActive = Convert.ToBoolean(reader["IsActive"]);
-                                string status = isActive ? "On Duty" : "Off Duty";
+                                string status = isActive ? "Active" : "Inactive";
 
                                 totalStaff++;
                                 if (isActive) onDutyCount++;

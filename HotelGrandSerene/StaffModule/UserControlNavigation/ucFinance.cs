@@ -68,7 +68,9 @@ namespace HotelGrandSerene.DashboardModule.UserControlNavigation
                 SELECT TOP 100
                        CONCAT(c.FirstName, ' ', c.LastName),
                        CONCAT(rm.RoomNumber, ' ', REPLACE(rt.TypeName, ' Room', '')),
-                       p.PaymentDate, p.PaymentType, p.Amount
+                       p.PaymentDate,
+                       p.PaymentType + CASE WHEN p.PaymentStatus <> 'Paid' THEN ' (' + p.PaymentStatus + ')' ELSE '' END,
+                       p.Amount
                 FROM PAYMENT p
                 JOIN RESERVATION r ON r.ReservationID = p.ReservationID
                 JOIN CUSTOMER c    ON c.CustomerID    = r.CustomerID

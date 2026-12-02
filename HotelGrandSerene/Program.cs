@@ -68,7 +68,7 @@ namespace HotelGrandSerene
 
             Application.Run(new frmLogin());
 
-            //Application.Run(new frmCustomerModule());
+            Application.Run(new frmCustomerModule());
             //Application.Run(new frmMainDashboard());
 
 

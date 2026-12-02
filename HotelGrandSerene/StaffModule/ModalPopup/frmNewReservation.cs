@@ -1,4 +1,5 @@
 ﻿using GrandSereneHotel.DatabaseAccess;
+using GrandSereneHotel.Common;
 using Guna.UI2.WinForms;
 using System;
 using System.Collections.Generic;
@@ -19,6 +20,7 @@ namespace HotelGrandSerene.StaffModule.ModalPopup
         public frmNewReservation()
         {
             InitializeComponent();
+            InputRules.PhoneOnly(txtPhone);
         }
         private List<int> _holdIds = new List<int>();
         private const decimal DownPaymentRate = 0.50m;   // 50% down payment - change if your group decides otherwise

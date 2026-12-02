@@ -50,5 +50,6 @@ namespace GrandSereneHotel.LoginModule
         public static bool CanViewFinance { get { return Is(Roles.SuperAdmin, Roles.Manager); } }
         public static bool CanViewStaff { get { return Is(Roles.SuperAdmin, Roles.Manager); } }
         public static bool CanManageAccounts { get { return Is(Roles.SuperAdmin); } }   // the "Super Admin" tab
+        public static bool CanCancelReservation { get { return Is(Roles.SuperAdmin, Roles.Manager, Roles.FrontDesk); } }
     }
 }
