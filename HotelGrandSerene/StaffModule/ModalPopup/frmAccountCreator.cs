@@ -1,4 +1,5 @@
 ﻿using GrandSereneHotel.DatabaseAccess;
+using GrandSereneHotel.Common;
 using GrandSereneHotel.LoginModule;
 using System;
 using System.Data.SqlClient;
@@ -11,6 +12,7 @@ namespace HotelGrandSerene.StaffModule.ModalPopup
         public frmAccountCreator()
         {
             InitializeComponent();
+            InputRules.PhoneOnly(txtContactNumber);
             this.Load += frmAccountCreator_Load;     // <-- the missing connection
         }
 

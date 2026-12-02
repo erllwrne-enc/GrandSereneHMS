@@ -81,7 +81,7 @@ namespace HotelGrandSerene.DashboardModule.UserControlNavigation
                 {
                     DateTime today = DateTime.Today;
 
-                    guna2ComboBox3.Items.Add("Today (live status)");
+                    guna2ComboBox3.Items.Add("Today");
                     _dateOptions.Add(null);
 
                     guna2ComboBox3.Items.Add("Tomorrow");
@@ -166,17 +166,26 @@ namespace HotelGrandSerene.DashboardModule.UserControlNavigation
 
                     // EffStatus: for "Today" it is the real room status. For another date it is worked
                     // out from the reservations (Reserved / Available) - Maintenance rooms stay as they are.
+                    // Which day are we looking at? "Today" = the live view (hand-set marks still count).
+                    DateTime day = forDate.HasValue ? forDate.Value.Date : DateTime.Today;
+                    bool isToday = !forDate.HasValue;
+
                     string query = @"
                 SELECT q.RoomNumber, q.TypeName, q.Floor, q.EffStatus AS Status, q.PricePerNight
                 FROM (
                     SELECT r.RoomNumber, rt.TypeName, r.Floor, rt.PricePerNight,
                            CASE
-                               WHEN @ForDate IS NULL THEN r.Status
                                WHEN r.Status = 'Maintenance' THEN 'Maintenance'
+                               WHEN @IsToday = 1 AND r.Status = 'Cleaning' THEN 'Cleaning'
                                WHEN EXISTS (SELECT 1 FROM RESERVATION x
-                                            WHERE x.RoomID = r.RoomID AND x.Status <> 'Cancelled'
-                                              AND x.CheckInDate <= @ForDate AND x.CheckOutDate > @ForDate)
+                                            WHERE x.RoomID = r.RoomID AND x.Status = 'Checked-In'
+                                              AND x.CheckInDate <= @Day AND x.CheckOutDate > @Day)
+                                    THEN 'Occupied'
+                               WHEN EXISTS (SELECT 1 FROM RESERVATION x
+                                            WHERE x.RoomID = r.RoomID AND x.Status IN ('Pending', 'Confirmed')
+                                              AND x.CheckInDate <= @Day AND x.CheckOutDate > @Day)
                                     THEN 'Reserved'
+                               WHEN @IsToday = 1 AND r.Status IN ('Occupied', 'Reserved') THEN r.Status
                                ELSE 'Available'
                            END AS EffStatus
                     FROM ROOM r
@@ -192,9 +201,8 @@ namespace HotelGrandSerene.DashboardModule.UserControlNavigation
                         command.Parameters.AddWithValue("@FilterNum", filterRoomNumber);
                         command.Parameters.AddWithValue("@FilterType", filterType);
                         command.Parameters.AddWithValue("@FilterStatus", filterStatus);
-
-                        SqlParameter dateParam = command.Parameters.Add("@ForDate", SqlDbType.Date);
-                        dateParam.Value = forDate.HasValue ? (object)forDate.Value.Date : DBNull.Value;
+                        command.Parameters.Add("@Day", SqlDbType.Date).Value = day;
+                        command.Parameters.Add("@IsToday", SqlDbType.Bit).Value = isToday;
 
                         using (SqlDataReader reader = command.ExecuteReader())
                         {

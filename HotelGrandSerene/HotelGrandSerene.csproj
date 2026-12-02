@@ -95,7 +95,10 @@
     <Compile Include="CustomerModule\ucCustomerpnl\ucRoomSelectionPage.Designer.cs">
       <DependentUpon>ucRoomSelectionPage.cs</DependentUpon>
     </Compile>
+    <Compile Include="DatabaseAccess\CustomerBookingService.cs" />
+    <Compile Include="DatabaseAccess\DatabaseBackupService.cs" />
     <Compile Include="DatabaseAccess\DatabaseHelper.cs" />
+    <Compile Include="DatabaseAccess\InputRules.cs" />
     <Compile Include="DatabaseAccess\StayService.cs" />
     <Compile Include="LoginModule\EmployeeSetup.cs" />
     <Compile Include="LoginModule\frmAdministratorInitialize.cs">
@@ -119,6 +122,9 @@
       <DependentUpon>frmAccountCreator.cs</DependentUpon>
     </Compile>
     <Compile Include="StaffModule\ModalPopup\frmCheckout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="StaffModule\ModalPopup\frmCustomerBookings.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="StaffModule\ModalPopup\frmMasterModifier.cs">
