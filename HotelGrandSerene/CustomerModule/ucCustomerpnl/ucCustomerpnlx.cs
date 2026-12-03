@@ -99,7 +99,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
             }
         }
 
-        // ================= ROOMS LOGIC =================
+        
         private void btnRoomsPlus_Click(object sender, EventArgs e)
         {
             roomsCount++;
@@ -115,7 +115,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
             }
         }
 
-        // ================= ADULTS LOGIC =================
+        
         private void btnAdultsPlus_Click(object sender, EventArgs e) // Ensure this is wired to your Adults (+) button
         {
             adultsCount++;
@@ -131,7 +131,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
             }
         }
 
-        // ================= CHILDREN LOGIC =================
+        
         private void btnChildPlus_Click(object sender, EventArgs e) // Ensure this is wired to your Children (+) button
         {
             childrenCount++;
@@ -149,12 +149,12 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
 
         
 
-        // Standard designer backward-compatibility wrappers
+        
         private void guna2Button5_Click(object sender, EventArgs e) => btnRoomsMinus_Click(sender, e);
         private void guna2Button7_Click(object sender, EventArgs e) => btnAdultsPlus_Click(sender, e);
         private void guna2Button1_Click(object sender, EventArgs e) => btnChildPlus_Click(sender, e);
 
-        // Unused handlers
+        // ang e-error pag ni-remove so IGNORE
         private void guna2Button2_Click(object sender, EventArgs e) { }
         private void lblRoomCount_Click(object sender, EventArgs e) { }
         private void lblAdultCount_Click(object sender, EventArgs e) { }

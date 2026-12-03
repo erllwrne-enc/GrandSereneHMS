@@ -65,6 +65,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="CustomerModule\frmRoomSelection.Designer.cs" />
+    <Compile Include="CustomerModule\ucCustomerpnl\CartItem.cs" />
     <Compile Include="CustomerModule\ucCustomerpnl\Module.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -89,20 +90,50 @@
     <Compile Include="CustomerModule\ucCustomerpnl\ucCustomerpnlx.Designer.cs">
       <DependentUpon>ucCustomerpnlx.cs</DependentUpon>
     </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucCustomerReservation.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucCustomerReservation.Designer.cs">
+      <DependentUpon>ucCustomerReservation.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucFoodOrder.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucFoodOrder.Designer.cs">
+      <DependentUpon>ucFoodOrder.cs</DependentUpon>
+    </Compile>
     <Compile Include="CustomerModule\ucCustomerpnl\ucRoomSelectionPage.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="CustomerModule\ucCustomerpnl\ucRoomSelectionPage.Designer.cs">
       <DependentUpon>ucRoomSelectionPage.cs</DependentUpon>
     </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucRoomTypeCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucRoomTypeCard.Designer.cs">
+      <DependentUpon>ucRoomTypeCard.cs</DependentUpon>
+    </Compile>
     <Compile Include="DatabaseAccess\DatabaseHelper.cs" />
     <Compile Include="DatabaseAccess\StayService.cs" />
     <Compile Include="LoginModule\EmployeeSetup.cs" />
+    <Compile Include="LoginModule\frmCustomerRegistration.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LoginModule\frmCustomerRegistration.Designer.cs">
+      <DependentUpon>frmCustomerRegistration.cs</DependentUpon>
+    </Compile>
     <Compile Include="LoginModule\frmAdministratorInitialize.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="LoginModule\frmAdministratorInitialize.Designer.cs">
       <DependentUpon>frmAdministratorInitialize.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LoginModule\frmCustomerLogin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LoginModule\frmCustomerLogin.Designer.cs">
+      <DependentUpon>frmCustomerLogin.cs</DependentUpon>
     </Compile>
     <Compile Include="LoginModule\PasswordHelper.cs" />
     <Compile Include="LoginModule\Roles.cs" />
@@ -208,11 +239,26 @@
     <EmbeddedResource Include="CustomerModule\ucCustomerpnl\ucCustomerpnlx.resx">
       <DependentUpon>ucCustomerpnlx.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="CustomerModule\ucCustomerpnl\ucCustomerReservation.resx">
+      <DependentUpon>ucCustomerReservation.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CustomerModule\ucCustomerpnl\ucFoodOrder.resx">
+      <DependentUpon>ucFoodOrder.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="CustomerModule\ucCustomerpnl\ucRoomSelectionPage.resx">
       <DependentUpon>ucRoomSelectionPage.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="CustomerModule\ucCustomerpnl\ucRoomTypeCard.resx">
+      <DependentUpon>ucRoomTypeCard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="LoginModule\frmCustomerRegistration.resx">
+      <DependentUpon>frmCustomerRegistration.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="LoginModule\frmAdministratorInitialize.resx">
       <DependentUpon>frmAdministratorInitialize.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="LoginModule\frmCustomerLogin.resx">
+      <DependentUpon>frmCustomerLogin.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="StaffModule\MainDocked\frmMainDashboard.resx">
       <DependentUpon>frmMainDashboard.cs</DependentUpon>
@@ -281,7 +327,9 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="Resources\Rooms\" />
+  </ItemGroup>
   <ItemGroup>
     <Content Include="Libraries\Guna.UI2.dll" />
     <None Include="Resources\shopping-cart-icon-design-template-free-vector.jpg" />

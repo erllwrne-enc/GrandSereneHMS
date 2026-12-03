@@ -9,33 +9,85 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Guna.UI2.WinForms;
 
 namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
 {
     public partial class ucRoomSelectionPage : UserControl
     {
         private DateTime selectedCheckInDate; // Stores the check-in date received from the customer booking page. (for the room selection page)
-        private DateTime selectedCheckOutDate; // Stores the check-out date received from the customer booking page.    
+        private DateTime selectedCheckOutDate; // Stores the check-out date received from the customer booking page
+        public int TotalGuests => selectedAdultsCount + selectedChildrenCount; // Provides the total number of guests for the reservation.
         private int selectedRoomsCount; // Stores the number of rooms requested by the customer.        
         private int selectedAdultsCount; // Stores the number of adults.      
         private int selectedChildrenCount; // Stores the number of children.
         private bool isAddingAnotherRoom = false; // determine if adding a room
+        private FlowLayoutPanel roomCardsPanel; // Holds dynamically generated room cards.
         // Provides access to the customer's selected check-in date.
         public DateTime CheckInDate => selectedCheckInDate;// (this is for the button select this room)
-
         // Provides access to the customer's selected check-out date.
         public DateTime CheckOutDate => selectedCheckOutDate; // (this is for the button select this room)
-
         // Stores all physical rooms selected by the customer. (this is for the button select this room)
-        public List<SelectedRoomInfo> SelectedRooms { get; private set; }
-            = new List<SelectedRoomInfo>();
+        public List<SelectedRoomInfo> SelectedRooms { get; private set; } = new List<SelectedRoomInfo>();
 
         public event EventHandler RoomSelected;// Notifies the main form when a room is selected. (this is for the button select this room)
 
         public ucRoomSelectionPage()
         {
             InitializeComponent();
+
+            // Hide the four original Designer room cards.
+            // Room cards will now be generated dynamically from the database.
+            PnlFirstRoom.Visible = false;
+            PnlSecondRoom.Visible = false;
+            PnlThirdRoom.Visible = false;
+            PnlFourthRoom.Visible = false;
+
+            // Prepare the container that will hold dynamically generated room cards.
+            InitializeRoomCardsPanel();
         }
+
+
+
+        // Creates the container for dynamically generated room cards.
+        private void InitializeRoomCardsPanel()
+        {
+            // Allow the entire Room Selection page to scroll.
+            this.AutoScroll = true;
+
+            // Create a container that automatically grows as cards are added.
+            roomCardsPanel = new FlowLayoutPanel
+            {
+                Name = "roomCardsPanel",
+
+                // Position the cards below the booking summary.
+                Location = new Point(116, 465),
+
+                // Keep enough width for two cards per row.
+                Size = new Size(1535, 0),
+
+                // Automatically adjust the height based on the cards.
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+
+                // Keep the width fixed but allow unlimited height.
+                MinimumSize = new Size(1535, 0),
+                MaximumSize = new Size(1535, 0),
+
+                AutoScroll = false,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Padding = new Padding(10),
+                BackColor = Color.Transparent
+            };
+
+            // Add the dynamic container to the page.
+            this.Controls.Add(roomCardsPanel);
+
+            roomCardsPanel.BringToFront();
+        }
+
+
 
         // Called by frmCustomerModule when the customer clicks
         public void PrepareToAddAnotherRoom() // the (Add another room button) in checkout
@@ -90,6 +142,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                 RT.Description,
                 RT.Capacity,
                 RT.PricePerNight,
+                RT.ImagePath,
                 COUNT(R.RoomID) AS AvailableRoomCount
 
             FROM dbo.ROOM AS R
@@ -105,7 +158,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                 SELECT 1
                 FROM dbo.RESERVATION AS RES
                 WHERE RES.RoomID = R.RoomID
-                    AND RES.Status = 'Confirmed'
+                    AND RES.Status IN ('Pending', 'Confirmed')
                     AND RES.CheckInDate < @CheckOutDate
                     AND RES.CheckOutDate > @CheckInDate
             )
@@ -126,7 +179,8 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                 RT.TypeName,
                 RT.Description,
                 RT.Capacity,
-                RT.PricePerNight;";
+                RT.PricePerNight,
+                RT.ImagePath;";
 
             try
             {
@@ -171,132 +225,98 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
             }
         } // this the end (for the room selection page)
 
-        // Updates the existing room cards using the records retrieved from SQL Server. (for the room selection page)
-        private void DisplayAvailableRoomCards(DataTable roomTable) // methode for updating the room
+        // Creates and displays room cards based on the room types
+        // retrieved from the database.
+        private void DisplayAvailableRoomCards(DataTable roomTable)
         {
-            // Hide all four room cards before displaying the available room types.
-            PnlFirstRoom.Visible = false;
-            PnlSecondRoom.Visible = false;
-            PnlThirdRoom.Visible = false;
-            PnlFourthRoom.Visible = false;
+            // Remove previously generated cards before loading new ones.
+            roomCardsPanel.Controls.Clear();
 
-            // Loop through every available room type retrieved from the database.
+            // Loop through every available room type from the database.
             foreach (DataRow room in roomTable.Rows)
             {
-                // Retrieve the room type name from the current database record.
-                string roomType = room["TypeName"].ToString();
+                // Create a new reusable room card.
+                ucRoomTypeCard roomCard = new ucRoomTypeCard();
 
-                // Retrieve the actual room type price from SQL Server.
-                decimal price = Convert.ToDecimal(room["PricePerNight"]);
+                // Add spacing between room cards.
+                roomCard.Margin = new Padding(35, 12, 35, 12);
 
-                // Retrieve the room type identifier from SQL Server.
-                int roomTypeID = Convert.ToInt32(room["RoomTypeID"]);
+                // Assign the original image based on the room type.
+                // New room types will use PicBox3 as the default image.
+                switch (Convert.ToInt32(room["RoomTypeID"]))
+                {
+                    case 1:
+                        roomCard.RoomImage = PicBox2.Image; // Deluxe Room
+                        break;
 
-                // Get the number of available physical rooms for this room type.
+                    case 2:
+                        roomCard.RoomImage = PicBox1.Image; // Standard Room
+                        break;
+
+                    case 3:
+                        roomCard.RoomImage = PicBox3.Image; // Executive Room //hardcode only the imgae
+                        break;
+
+                    case 4:
+                        roomCard.RoomImage = PicBox4.Image; // Suite Room
+                        break;
+
+                    default:
+                        roomCard.RoomImage = PicBox3.Image; // Default for new room types
+                        break;
+                }
+
+                // Store the room type ID for room selection.
+                roomCard.RoomTypeID = Convert.ToInt32(room["RoomTypeID"]);
+
+                // Display the room name.
+                roomCard.RoomName = room["TypeName"].ToString();
+
+                // Display the room price.
+                roomCard.RoomPrice = Convert.ToDecimal(room["PricePerNight"]);
+
+                // Display the room capacity.
+                roomCard.RoomDetails =
+                    Convert.ToInt32(room["Capacity"]) + " guests";
+
+                // Display the number of available physical rooms.
                 int availableRoomCount =
                     Convert.ToInt32(room["AvailableRoomCount"]);
 
-                // Identify which existing UI card belongs to this room type.
-                switch (roomType)
+                roomCard.RoomAvailability =
+                    $"{availableRoomCount} " +
+                    $"room{(availableRoomCount == 1 ? "" : "s")} available";
+
+                // Display the room description.
+                roomCard.RoomDescription =
+                    room["Description"] == DBNull.Value
+                        ? ""
+                        : room["Description"].ToString();
+
+                // Listen for clicks on this room card's Select button.
+                roomCard.SelectRoomClicked += (sender, e) =>
                 {
-                    case "Standard Room":
+                    // Select physical rooms using the existing method.
+                    SelectRoom(roomCard.RoomTypeID);
+                };
 
-                        // Update the Standard Room card and its availability label.
-                        SetRoomCard(
-                            PnlFirstRoom,
-                            lblSereneKing,
-                            lblAmount1,
-                            BtnRoom1,
-                            lblAvailable1,
-                            roomType,
-                            price,
-                            roomTypeID,
-                            availableRoomCount
-                        );
-
-                        break;
-
-                    case "Deluxe Room":
-
-                        // Update the Deluxe Room card and its availability label.
-                        SetRoomCard(
-                            PnlSecondRoom,
-                            lblGrandDeluxe,
-                            lblAmount2,
-                            BtnRoom2,
-                            lblAvailable2,
-                            roomType,
-                            price,
-                            roomTypeID,
-                            availableRoomCount
-                        );
-
-                        break;
-
-                    case "Suite Room":
-
-                        // Update the Suite Room card and its availability label.
-                        SetRoomCard(
-                            PnlThirdRoom,
-                            lblSereneSuite,
-                            lblAmount3,
-                            BtnRoom3,
-                            lblAvailable3,
-                            roomType,
-                            price,
-                            roomTypeID,
-                            availableRoomCount
-                        );
-
-                        break;
-
-                    case "Executive Room":
-
-                        // Update the Executive Room card and its availability label.
-                        SetRoomCard(
-                            PnlFourthRoom,
-                            lblExecutiveSuite,
-                            lblAmount4,
-                            BtnRoom4,
-                            lblAvailable4,
-                            roomType,
-                            price,
-                            roomTypeID,
-                            availableRoomCount
-                        );
-
-                        break;
-                }
+                // Add the completed card to the FlowLayoutPanel.
+                roomCardsPanel.Controls.Add(roomCard);
             }
-        } // this the end (for the room selection page)
 
-        // Updates the name, price, and visibility of one existing room card.
-        private void SetRoomCard(Control roomPanel, Control roomNameLabel, Control roomPriceLabel, Control selectButton, Control availabilityLabel, string roomName,
-            decimal price, int roomTypeID, int availableRoomCount) // this a helper methode for methode above this the DisplayAvailableRoomCards() methode 
-        {
-            // Display the room type name retrieved from SQL Server.
-            roomNameLabel.Text = roomName;
+            // Recalculate the layout after all room cards have been added.
+            roomCardsPanel.PerformLayout();
 
-            // Display the room price using Philippine peso formatting.
-            // N2 means the amount will have two decimal places.
-            roomPriceLabel.Text = $"₱{price:N2}";
-
-            // Display the available physical room count.
-            // The conditional operator chooses the correct singular or plural word.
-            availabilityLabel.Text =
-                $"{availableRoomCount} " +
-                $"room{(availableRoomCount == 1 ? "" : "s")} available";
-
-            // Make the availability text green.
-            availabilityLabel.ForeColor = Color.ForestGreen;
-
-            // Store the RoomTypeID inside the button's Tag property.
-            // We will use this later when the customer selects a room.
-            selectButton.Tag = roomTypeID;
-
-            // Display the card because SQL Server returned at least one available room.
-            roomPanel.Visible = true;
+            // Update the scrollable height of the Room Selection page.
+            // This allows customers to scroll down when more room types are added.
+            this.AutoScrollMinSize = new Size(
+                0,
+                roomCardsPanel.Bottom + 30
+            );
         }
+
+
+       
 
 
 
@@ -305,16 +325,16 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
         {
             // SQL query retrieves the requested number of available physical rooms.
             string query = @"
-        SELECT
-            R.RoomID,
-            R.RoomNumber,
-            RT.TypeName,
-            RT.PricePerNight
-        FROM dbo.ROOM AS R
-        INNER JOIN dbo.ROOM_TYPE AS RT
-            ON R.RoomTypeID = RT.RoomTypeID
-        WHERE R.RoomTypeID = @RoomTypeID
-            AND R.Status = 'Available'
+            SELECT
+                R.RoomID,
+                R.RoomNumber,
+                RT.TypeName,
+                RT.PricePerNight
+            FROM dbo.ROOM AS R
+            INNER JOIN dbo.ROOM_TYPE AS RT
+                ON R.RoomTypeID = RT.RoomTypeID
+            WHERE R.RoomTypeID = @RoomTypeID
+                AND R.Status = 'Available'
 
             -- Exclude rooms with overlapping confirmed reservations.
             AND NOT EXISTS
@@ -322,7 +342,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                 SELECT 1
                 FROM dbo.RESERVATION AS RES
                 WHERE RES.RoomID = R.RoomID
-                    AND RES.Status = 'Confirmed'
+                    AND RES.Status IN ('Pending', 'Confirmed')
                     AND RES.CheckInDate < @CheckOutDate
                     AND RES.CheckOutDate > @CheckInDate
             )
@@ -336,7 +356,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                     AND H.CheckInDate < @CheckOutDate
                     AND H.CheckOutDate > @CheckInDate
             )
-        ORDER BY R.RoomID;";
+            ORDER BY R.RoomID;";
 
             try
             {
@@ -446,8 +466,6 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                 // Notify frmCustomerModule that room selection is complete.
                 RoomSelected?.Invoke(this, EventArgs.Empty);
 
-                // Notify the main form that the rooms have been selected.
-                RoomSelected?.Invoke(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {
@@ -493,41 +511,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
 
         }
 
-        private void BtnRoom1_Click(object sender, EventArgs e) // Handles the Standard Room selection button. (this is for the button select this room)
-        {
-            // Retrieve the RoomTypeID stored in the button's Tag property.
-            int roomTypeID = Convert.ToInt32(BtnRoom1.Tag);
-
-            // Find and select an available physical room.
-            SelectRoom(roomTypeID);
-        }
-
-        private void BtnRoom2_Click(object sender, EventArgs e) // Handles the Deluxe Room selection button. (this is for the button select this room)
-        {
-            // Retrieve the RoomTypeID stored in the button's Tag property.
-            int roomTypeID = Convert.ToInt32(BtnRoom2.Tag);
-
-            // Find and select an available physical room.
-            SelectRoom(roomTypeID);
-        }
-
-        private void BtnRoom3_Click(object sender, EventArgs e) // Handles the Suite Room selection button. (this is for the button select this room)
-        {
-            // Retrieve the RoomTypeID stored in the button's Tag property.
-            int roomTypeID = Convert.ToInt32(BtnRoom3.Tag);
-
-            // Find and select an available physical room.
-            SelectRoom(roomTypeID);
-        }
-
-        private void BtnRoom4_Click(object sender, EventArgs e) // Handles the Executive Room selection button. (this is for the button select this room)
-        {
-            // Retrieve the RoomTypeID stored in the button's Tag property.
-            int roomTypeID = Convert.ToInt32(BtnRoom4.Tag);
-
-            // Find and select an available physical room.
-            SelectRoom(roomTypeID);
-        }
+        
     }
 
     // Stores the information of one selected physical room.
