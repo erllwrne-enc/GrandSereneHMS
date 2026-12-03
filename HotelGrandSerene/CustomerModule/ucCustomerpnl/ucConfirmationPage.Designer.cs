@@ -49,6 +49,7 @@
             this.lblBooking = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblPayment = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.PicBox1 = new Guna.UI2.WinForms.Guna2PictureBox();
+            this.lblThankYou = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.PnlBackground.SuspendLayout();
             this.PnlMiddle.SuspendLayout();
             this.PnlHead.SuspendLayout();
@@ -96,6 +97,7 @@
             this.BtnLobby.Size = new System.Drawing.Size(335, 45);
             this.BtnLobby.TabIndex = 15;
             this.BtnLobby.Text = "Finish & return to lobby";
+            this.BtnLobby.Click += new System.EventHandler(this.BtnLobby_Click);
             // 
             // BtnViewBooking
             // 
@@ -113,6 +115,7 @@
             this.BtnViewBooking.Size = new System.Drawing.Size(335, 45);
             this.BtnViewBooking.TabIndex = 14;
             this.BtnViewBooking.Text = "View my bookings";
+            this.BtnViewBooking.Click += new System.EventHandler(this.BtnViewBooking_Click);
             // 
             // lblTotal
             // 
@@ -254,6 +257,7 @@
             this.PnlHead.BackColor = System.Drawing.Color.MidnightBlue;
             this.PnlHead.BorderRadius = 20;
             this.PnlHead.BorderThickness = 5;
+            this.PnlHead.Controls.Add(this.lblThankYou);
             this.PnlHead.Controls.Add(this.lblGmail);
             this.PnlHead.Controls.Add(this.lblBooking);
             this.PnlHead.Controls.Add(this.lblPayment);
@@ -266,21 +270,23 @@
             // 
             // lblGmail
             // 
+            this.lblGmail.AutoSize = false;
             this.lblGmail.BackColor = System.Drawing.Color.Transparent;
             this.lblGmail.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblGmail.ForeColor = System.Drawing.Color.White;
-            this.lblGmail.Location = new System.Drawing.Point(163, 199);
+            this.lblGmail.Location = new System.Drawing.Point(100, 218);
             this.lblGmail.Name = "lblGmail";
-            this.lblGmail.Size = new System.Drawing.Size(566, 27);
+            this.lblGmail.Size = new System.Drawing.Size(651, 27);
             this.lblGmail.TabIndex = 3;
             this.lblGmail.Text = "Thank you, Strange. Your confirmation was sent to strange@gmail.com";
+            this.lblGmail.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblBooking
             // 
             this.lblBooking.BackColor = System.Drawing.Color.Transparent;
             this.lblBooking.Font = new System.Drawing.Font("Segoe UI", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblBooking.ForeColor = System.Drawing.Color.White;
-            this.lblBooking.Location = new System.Drawing.Point(288, 136);
+            this.lblBooking.Location = new System.Drawing.Point(288, 119);
             this.lblBooking.Name = "lblBooking";
             this.lblBooking.Size = new System.Drawing.Size(299, 47);
             this.lblBooking.TabIndex = 2;
@@ -291,7 +297,7 @@
             this.lblPayment.BackColor = System.Drawing.Color.Transparent;
             this.lblPayment.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPayment.ForeColor = System.Drawing.Color.Gold;
-            this.lblPayment.Location = new System.Drawing.Point(324, 102);
+            this.lblPayment.Location = new System.Drawing.Point(324, 88);
             this.lblPayment.Name = "lblPayment";
             this.lblPayment.Size = new System.Drawing.Size(225, 30);
             this.lblPayment.TabIndex = 1;
@@ -304,7 +310,7 @@
             this.PicBox1.BorderRadius = 20;
             this.PicBox1.FillColor = System.Drawing.Color.White;
             this.PicBox1.Image = ((System.Drawing.Image)(resources.GetObject("PicBox1.Image")));
-            this.PicBox1.Location = new System.Drawing.Point(414, 42);
+            this.PicBox1.Location = new System.Drawing.Point(414, 33);
             this.PicBox1.Name = "PicBox1";
             this.PicBox1.ShadowDecoration.Parent = this.PicBox1;
             this.PicBox1.Size = new System.Drawing.Size(43, 43);
@@ -312,10 +318,24 @@
             this.PicBox1.TabIndex = 0;
             this.PicBox1.TabStop = false;
             // 
+            // lblThankYou
+            // 
+            this.lblThankYou.AutoSize = false;
+            this.lblThankYou.BackColor = System.Drawing.Color.Transparent;
+            this.lblThankYou.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblThankYou.ForeColor = System.Drawing.Color.White;
+            this.lblThankYou.Location = new System.Drawing.Point(100, 190);
+            this.lblThankYou.Name = "lblThankYou";
+            this.lblThankYou.Size = new System.Drawing.Size(651, 27);
+            this.lblThankYou.TabIndex = 4;
+            this.lblThankYou.Text = "Thank you!";
+            this.lblThankYou.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // ucConfirmationPage
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScroll = true;
             this.BackColor = System.Drawing.Color.SeaShell;
             this.Controls.Add(this.PnlBackground);
             this.Name = "ucConfirmationPage";
@@ -353,5 +373,6 @@
         private Guna.UI2.WinForms.Guna2HtmlLabel lblDescrip4;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblRoomName;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblDate;
+        private Guna.UI2.WinForms.Guna2HtmlLabel lblThankYou;
     }
 }

@@ -66,7 +66,7 @@ namespace HotelGrandSerene
                 if (!EmployeeSetup.AnyEmployeeExists()) return;   // closed without creating one
             }
 
-            Application.Run(new frmLogin());
+            //Application.Run(new frmLogin());
 
             Application.Run(new frmCustomerModule());
             //Application.Run(new frmMainDashboard());
