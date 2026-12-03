@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using GrandSereneHotel.DatabaseAccess;
 using System.Data.SqlClient;
 using GrandSereneHotel.DashboardModule.MainDocked;
+using GrandSereneHotel.LoginModule;
 
 namespace HotelGrandSerene.DashboardModule.UserControlNavigation
 {
@@ -17,10 +18,16 @@ namespace HotelGrandSerene.DashboardModule.UserControlNavigation
                 frmMainDashboard dash = this.FindForm() as frmMainDashboard;
                 if (dash != null) dash.StartNewReservation();
             };
+            SetupCancelFeature();
             ConfigureGrid();
             LoadReservationData();
         }
-
+        private Guna.UI2.WinForms.Guna2Button btnCancelReservation;
+        private ContextMenuStrip cmsReservation;
+        private static string Peso(decimal amount)
+        {
+            return "\u20B1" + amount.ToString("N2");
+        }
         private void ConfigureGrid()
         {
             // 1. Column Header Setup & Titles
@@ -206,6 +213,148 @@ namespace HotelGrandSerene.DashboardModule.UserControlNavigation
             {
                 e.CellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
                 e.CellStyle.ForeColor = Color.FromArgb(30, 41, 59);
+            }
+        }
+        private void SetupCancelFeature()
+        {
+            if (!CurrentUser.CanCancelReservation) return;
+
+            // The visible button, placed just left of "+ New Reservation"
+            btnCancelReservation = new Guna.UI2.WinForms.Guna2Button();
+            btnCancelReservation.Text = "Cancel Reservation";
+            btnCancelReservation.BorderRadius = 10;
+            btnCancelReservation.BorderThickness = 1;
+            btnCancelReservation.BorderColor = Color.FromArgb(220, 38, 38);
+            btnCancelReservation.FillColor = Color.White;
+            btnCancelReservation.ForeColor = Color.FromArgb(220, 38, 38);
+            btnCancelReservation.Font = new Font("Segoe UI", 10.2F);
+            btnCancelReservation.Cursor = Cursors.Hand;
+            btnCancelReservation.Size = new Size(168, 32);
+            btnCancelReservation.Location = new Point(guna2Button1.Left - 168 - 12, guna2Button1.Top);
+            btnCancelReservation.Anchor = guna2Button1.Anchor;
+            btnCancelReservation.Enabled = false;                        // until a cancellable row is selected
+            btnCancelReservation.ForeColor = Color.Silver;
+            btnCancelReservation.BorderColor = Color.Silver;
+            btnCancelReservation.Click += (s, e) => CancelSelectedReservation();
+            this.Controls.Add(btnCancelReservation);
+            btnCancelReservation.BringToFront();
+
+            // The same action on right-click
+            cmsReservation = new ContextMenuStrip();
+            ToolStripMenuItem item = new ToolStripMenuItem("Cancel Reservation");
+            item.Click += (s, e) => CancelSelectedReservation();
+            cmsReservation.Items.Add(item);
+
+            dgvReservation.SelectionChanged += (s, e) => UpdateCancelButtonState();
+            dgvReservation.CellMouseClick += (s, e) =>
+            {
+                if (e.Button != MouseButtons.Right || e.RowIndex < 0) return;
+                dgvReservation.ClearSelection();
+                dgvReservation.Rows[e.RowIndex].Selected = true;
+                cmsReservation.Show(Cursor.Position);
+            };
+        }
+
+        private string SelectedStatus()
+        {
+            if (dgvReservation.SelectedRows.Count == 0) return "";
+            object v = dgvReservation.SelectedRows[0].Cells[5].Value;
+            return v == null ? "" : v.ToString();
+        }
+
+        private void UpdateCancelButtonState()
+        {
+            if (btnCancelReservation == null) return;
+            string status = SelectedStatus();
+            bool canCancel = (status == "Pending" || status == "Confirmed");
+
+            btnCancelReservation.Enabled = canCancel;
+
+            Color tone = canCancel ? Color.FromArgb(220, 38, 38) : Color.Silver;
+            btnCancelReservation.ForeColor = tone;
+            btnCancelReservation.BorderColor = tone;
+        }
+
+        private void CancelSelectedReservation()
+        {
+            if (dgvReservation.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Please select a reservation first.", "Cancel Reservation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int reservationId;
+            if (!StayService.TryParseCode(Convert.ToString(dgvReservation.SelectedRows[0].Cells[0].Value), out reservationId))
+                return;
+
+            try
+            {
+                // Read it fresh: someone else may have changed it since the list was loaded
+                StayInfo info = StayService.Find(reservationId);
+                if (info == null)
+                {
+                    MessageBox.Show("That reservation no longer exists.", "Cancel Reservation",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LoadReservationData();
+                    return;
+                }
+
+                if (info.Status != "Pending" && info.Status != "Confirmed")
+                {
+                    string why = info.Status == "Checked-In" ? "The guest is already checked in. Check them out instead."
+                               : info.Status == "Cancelled" ? "It is already cancelled."
+                               : "It is already finished (" + info.Status + ").";
+                    MessageBox.Show("Only Pending or Confirmed reservations can be cancelled.\n\n" + why,
+                        "Cancel Reservation", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadReservationData();
+                    return;
+                }
+
+                string stay = info.RoomNumber + " (" + info.TypeName + "), " +
+                              info.CheckIn.ToString("MMM dd") + " - " + info.CheckOut.ToString("MMM dd, yyyy");
+
+                bool refund = false;
+                if (info.Paid > 0m)
+                {
+                    DialogResult answer = MessageBox.Show(
+                        "Cancel reservation R-" + reservationId + " for " + info.GuestName + "?\n\n" + stay +
+                        "\n\nThe guest has already paid " + Peso(info.Paid) + ".\n\n" +
+                        "Yes = cancel and REFUND the payment\n" +
+                        "No = cancel and KEEP the payment (cancellation fee)\n" +
+                        "Cancel = don't cancel",
+                        "Cancel Reservation", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+
+                    if (answer == DialogResult.Cancel) return;
+                    refund = (answer == DialogResult.Yes);
+                }
+                else
+                {
+                    DialogResult answer = MessageBox.Show(
+                        "Cancel reservation R-" + reservationId + " for " + info.GuestName + "?\n\n" + stay,
+                        "Cancel Reservation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (answer != DialogResult.Yes) return;
+                }
+
+                string error = StayService.CancelReservation(reservationId, refund);
+                if (error != null)
+                {
+                    MessageBox.Show(error, "Cancel Reservation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LoadReservationData();
+                    return;
+                }
+
+                MessageBox.Show(
+                    "Reservation R-" + reservationId + " was cancelled. The room is free again." +
+                    (refund ? "\nThe payment of " + Peso(info.Paid) + " is marked as refunded." : ""),
+                    "Cancelled", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                LoadReservationData();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not cancel the reservation:\n\n" + ex.Message,
+                    "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

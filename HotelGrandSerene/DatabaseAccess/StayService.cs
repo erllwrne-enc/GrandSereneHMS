@@ -10,7 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using System.Threading.Tasks;   
 using System.Data.SqlClient;
 
 namespace GrandSereneHotel.DatabaseAccess
@@ -222,6 +222,61 @@ namespace GrandSereneHotel.DatabaseAccess
             catch (Exception ex)
             {
                 collected = 0m;
+                return "Database error:\n\n" + ex.Message;
+            }
+        }
+        // Cancels a Pending/Confirmed reservation. A guest who is already checked in must be
+        // checked OUT instead. Returns null on success, otherwise a message for the staff.
+        public static string CancelReservation(int reservationId, bool refundPayments)
+        {
+            try
+            {
+                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                {
+                    conn.Open();
+                    using (SqlTransaction tx = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            int changed;
+                            using (SqlCommand cmd = new SqlCommand(
+                                @"UPDATE RESERVATION SET Status = 'Cancelled'
+                          WHERE ReservationID = @Id AND Status IN ('Pending', 'Confirmed')", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@Id", reservationId);
+                                changed = cmd.ExecuteNonQuery();
+                            }
+
+                            if (changed == 0)
+                            {
+                                tx.Rollback();
+                                return "This reservation can't be cancelled any more. It may already be checked in, cancelled, or finished.";
+                            }
+
+                            if (refundPayments)
+                            {
+                                using (SqlCommand cmd = new SqlCommand(
+                                    @"UPDATE PAYMENT SET PaymentStatus = 'Refunded'
+                              WHERE ReservationID = @Id AND PaymentStatus = 'Paid'", conn, tx))
+                                {
+                                    cmd.Parameters.AddWithValue("@Id", reservationId);
+                                    cmd.ExecuteNonQuery();
+                                }
+                            }
+
+                            tx.Commit();
+                            return null;
+                        }
+                        catch
+                        {
+                            try { tx.Rollback(); } catch { }
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
                 return "Database error:\n\n" + ex.Message;
             }
         }

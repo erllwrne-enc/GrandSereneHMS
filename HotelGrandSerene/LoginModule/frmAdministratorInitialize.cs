@@ -1,4 +1,5 @@
 ﻿using GrandSereneHotel.LoginModule;
+using GrandSereneHotel.Common;
 using System;
 using System.Windows.Forms;
 
@@ -9,6 +10,7 @@ namespace HotelGrandSerene.LoginModule
         public frmAdministratorInitialize()
         {
             InitializeComponent();
+            InputRules.PhoneOnly(txtbContactNumber);
         }
 
         private void btnInitialize_Click(object sender, EventArgs e)

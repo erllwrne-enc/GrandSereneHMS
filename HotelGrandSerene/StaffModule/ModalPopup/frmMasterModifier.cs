@@ -1,4 +1,5 @@
 ﻿using GrandSereneHotel.DatabaseAccess;
+using GrandSereneHotel.Common;
 using GrandSereneHotel.LoginModule;
 using System;
 using System.Data.SqlClient;
@@ -18,6 +19,7 @@ namespace HotelGrandSerene.StaffModule.ModalPopup
         public frmMasterModifier()
         {
             InitializeComponent();
+            InputRules.PhoneOnly(txtContactNumber);
         }
 
         private void frmMasterModifier_Load(object sender, EventArgs e)

@@ -1,4 +1,5 @@
 ﻿using GrandSereneHotel.DatabaseAccess;
+using System.Diagnostics;
 using System;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -26,6 +27,7 @@ namespace HotelGrandSerene.StaffModule.UserControlNavigation
             dgvStaff.CellDoubleClick += dgvStaff_CellDoubleClick;
 
             InitializeStaffContextMenu();
+            SetupBackupButton();
         }
 
         private void ucSuperAdmin_Load(object sender, EventArgs e)
@@ -268,6 +270,58 @@ namespace HotelGrandSerene.StaffModule.UserControlNavigation
         private void ucSuperAdmin_Load_1(object sender, EventArgs e)
         {
 
+        }
+        private void SetupBackupButton()
+        {
+            Guna.UI2.WinForms.Guna2Button btn = new Guna.UI2.WinForms.Guna2Button();
+            btn.Text = "Back Up Database";
+            btn.BorderRadius = 10;
+            btn.BorderThickness = 1;
+            btn.BorderColor = Color.FromArgb(6, 1, 101);
+            btn.FillColor = Color.White;
+            btn.ForeColor = Color.FromArgb(6, 1, 101);
+            btn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btn.Cursor = Cursors.Hand;
+            btn.Size = btnModifyAddAcc.Size;
+            btn.Location = new Point(btnModifyAddAcc.Left - btnModifyAddAcc.Width - 12, btnModifyAddAcc.Top);
+            btn.Anchor = btnModifyAddAcc.Anchor;
+            btn.Click += (s, e) => RunBackup();
+
+            btnModifyAddAcc.Parent.Controls.Add(btn);
+            btn.BringToFront();
+        }
+
+        private void RunBackup()
+        {
+            string path;
+            this.Cursor = Cursors.WaitCursor;
+            string error;
+            try
+            {
+                error = DatabaseBackupService.BackupNow(out path);
+            }
+            finally
+            {
+                this.Cursor = Cursors.Default;
+            }
+
+            if (error != null)
+            {
+                MessageBox.Show(error, "Back Up Database", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult open = MessageBox.Show(
+                "Backup complete and checked.\n\nSaved to:\n" + path +
+                "\n\nTip: also copy this file to a USB drive or cloud folder, so one broken disk can't take everything.\n\n" +
+                "Open the folder now?",
+                "Back Up Database", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+
+            if (open == DialogResult.Yes)
+            {
+                try { Process.Start("explorer.exe", "/select,\"" + path + "\""); }
+                catch { /* the folder is on the SQL Server machine; ignore if it can't be opened from here */ }
+            }
         }
     }
 }
