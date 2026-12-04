@@ -121,7 +121,7 @@
   <data name="btnOrderPage.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        EQAACxEBf2RfkQAADDRJREFUeF7lnQnwd9UYxyvZQmTJkgpNFIXSa2vsWw1ZJqqRjDVLaFGSUVkSgyE0
+        DwAACw8BkvkDpQAADDRJREFUeF7lnQnwd9UYxyvZQmTJkgpNFIXSa2vsWw1ZJqqRjDVLaFGSUVkSgyE0
         tpBkKaOmIWUXQtOiUaYoWhSVt6I3tPI1T879z7mf+z2/e3/L33vv9Zn5z/R2vufce+7v9zv3nOd5znPW
         WON/hKT1JD1X0v6SviDpB5LOlXSVpGsl3aj/8u/07/i7UNLPJR0v6X2SdpK0maTbsf2uSNpe0mXp70BJ
         96BmtKQP4Q2STpX0r/TAF8E/JB0naRdJ6/C6k0gfRM51kg6WdGdqR4Wk3SRdg84vByvjQ+f1S7Byxu8l
@@ -179,7 +179,7 @@
   <data name="btnReservationPage.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        EQAACxEBf2RfkQAAANhJREFUSEvtlEEOwjAMBPsJKvgR8BN4Lhy4l0/0tsiRGyVbJ04ijp1LJXd3bTlp
+        DwAACw8BkvkDpQAAANhJREFUSEvtlEEOwjAMBPsJKvgR8BN4Lhy4l0/0tsiRGyVbJ04ijp1LJXd3bTlp
         p+mgBwB3AF/0swK4acYM4MHZgT+Fv7X+5HwRBLjeAoATgJdGfACcWTPcoClcGGnQHC70NugKF3oa0IHK
         c9Z6OHATbiDXbTOm1MLlVrE+kjaQa8YBWjfD9Z1c2fIGqAHv92LUsp2nfhMWGNOakyf6zL/DEtDUwm7y
         DcufURIkTYrhQskfqQl0Xbu1pNT8AVfg4PpdgYPrH/xdMwvnRvRLXNjRgXivnHtQ5QcJrNEPUSIYxAAA
@@ -189,7 +189,7 @@
   <data name="btnBookRoomPage.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        EQAACxEBf2RfkQAAAlpJREFUeF7t0DFOBUEQQ8F//0tDRNCVkJhFa7niJ3l6Pp+ZmZk/8vUL+6f5Htm/
+        DwAACw8BkvkDpQAAAlpJREFUeF7t0DFOBUEQQ8F//0tDRNCVkJhFa7niJ3l6Pp+ZmZk/8vUL+6f5Htm/
         jgfJ/mm+R/av40Gyf5rvkf3reJDsn+Z7ZP86HiT7p/ke2b+OB8n+ab5H9q/jQbJ/mu+R/et4kOyf5ntk
         /+984Fz+V5yDc/lfcQ7O5X/FOTiX/xXn4Fz+V5yDc/lfcQ7O5X/FOTiX/xXn4Fz+V5yDc/lfcQ7O5X/F
         OTiX/xXn4Fz+V5yDc/lfcQ7O5X/FOTiX/xXn4Fz+V5yDc/lfcQ7O5X/FOTiX/xXnoOzbeK/s4xyUfRvv

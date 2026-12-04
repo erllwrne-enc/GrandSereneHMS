@@ -268,7 +268,7 @@
             this.PnlFirstRoom.Controls.Add(this.lblAmount1);
             this.PnlFirstRoom.Controls.Add(this.lblSereneKing);
             this.PnlFirstRoom.FillColor = System.Drawing.Color.White;
-            this.PnlFirstRoom.Location = new System.Drawing.Point(116, 494);
+            this.PnlFirstRoom.Location = new System.Drawing.Point(115, 494);
             this.PnlFirstRoom.Name = "PnlFirstRoom";
             this.PnlFirstRoom.ShadowDecoration.Parent = this.PnlFirstRoom;
             this.PnlFirstRoom.Size = new System.Drawing.Size(678, 487);
@@ -387,7 +387,7 @@
             this.BtnRoom1.Size = new System.Drawing.Size(631, 49);
             this.BtnRoom1.TabIndex = 0;
             this.BtnRoom1.Text = "Select this room";
-            this.BtnRoom1.Click += new System.EventHandler(this.BtnRoom1_Click);
+            
             // 
             // lblAmount1
             // 
@@ -571,7 +571,7 @@
             this.BtnRoom2.Size = new System.Drawing.Size(631, 49);
             this.BtnRoom2.TabIndex = 0;
             this.BtnRoom2.Text = "Select this room";
-            this.BtnRoom2.Click += new System.EventHandler(this.BtnRoom2_Click);
+            
             // 
             // lblGrandDeluxe
             // 
@@ -683,7 +683,7 @@
             this.BtnRoom3.Size = new System.Drawing.Size(631, 49);
             this.BtnRoom3.TabIndex = 11;
             this.BtnRoom3.Text = "Select this room";
-            this.BtnRoom3.Click += new System.EventHandler(this.BtnRoom3_Click);
+            
             // 
             // lblDescrip24
             // 
@@ -935,7 +935,7 @@
             this.BtnRoom4.Size = new System.Drawing.Size(631, 49);
             this.BtnRoom4.TabIndex = 9;
             this.BtnRoom4.Text = "Select this room";
-            this.BtnRoom4.Click += new System.EventHandler(this.BtnRoom4_Click);
+            
             // 
             // lblDescrip33
             // 

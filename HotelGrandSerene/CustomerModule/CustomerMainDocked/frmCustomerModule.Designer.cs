@@ -1,4 +1,6 @@
-﻿namespace HotelGrandSerene.CustomerModule
+﻿using System.Windows.Forms;
+
+namespace HotelGrandSerene.CustomerModule
 {
     partial class frmCustomerModule
     {
@@ -30,6 +32,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmCustomerModule));
             this.pnlToppanel = new Guna.UI2.WinForms.Guna2Panel();
+            this.btnLogout = new Guna.UI2.WinForms.Guna2Button();
             this.btnOrderPage = new Guna.UI2.WinForms.Guna2Button();
             this.btnReservationPage = new Guna.UI2.WinForms.Guna2Button();
             this.btnBookRoomPage = new Guna.UI2.WinForms.Guna2Button();
@@ -46,6 +49,7 @@
             this.pnlToppanel.BackColor = System.Drawing.Color.Transparent;
             this.pnlToppanel.BorderColor = System.Drawing.Color.Transparent;
             this.pnlToppanel.BorderThickness = 1;
+            this.pnlToppanel.Controls.Add(this.btnLogout);
             this.pnlToppanel.Controls.Add(this.btnOrderPage);
             this.pnlToppanel.Controls.Add(this.btnReservationPage);
             this.pnlToppanel.Controls.Add(this.btnBookRoomPage);
@@ -62,6 +66,23 @@
             this.pnlToppanel.Size = new System.Drawing.Size(1902, 129);
             this.pnlToppanel.TabIndex = 2;
             // 
+            // btnLogout
+            // 
+            this.btnLogout.BorderRadius = 8;
+            this.btnLogout.CheckedState.Parent = this.btnLogout;
+            this.btnLogout.CustomImages.Parent = this.btnLogout;
+            this.btnLogout.FillColor = System.Drawing.Color.White;
+            this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnLogout.ForeColor = System.Drawing.Color.Navy;
+            this.btnLogout.HoverState.Parent = this.btnLogout;
+            this.btnLogout.Location = new System.Drawing.Point(1781, 48);
+            this.btnLogout.Name = "btnLogout";
+            this.btnLogout.ShadowDecoration.Parent = this.btnLogout;
+            this.btnLogout.Size = new System.Drawing.Size(90, 45);
+            this.btnLogout.TabIndex = 8;
+            this.btnLogout.Text = "Logout";
+            this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
+            // 
             // btnOrderPage
             // 
             this.btnOrderPage.CheckedState.Parent = this.btnOrderPage;
@@ -71,7 +92,7 @@
             this.btnOrderPage.ForeColor = System.Drawing.Color.White;
             this.btnOrderPage.HoverState.Parent = this.btnOrderPage;
             this.btnOrderPage.Image = ((System.Drawing.Image)(resources.GetObject("btnOrderPage.Image")));
-            this.btnOrderPage.Location = new System.Drawing.Point(1698, 48);
+            this.btnOrderPage.Location = new System.Drawing.Point(1590, 48);
             this.btnOrderPage.Name = "btnOrderPage";
             this.btnOrderPage.ShadowDecoration.Parent = this.btnOrderPage;
             this.btnOrderPage.Size = new System.Drawing.Size(174, 45);
@@ -88,7 +109,7 @@
             this.btnReservationPage.ForeColor = System.Drawing.Color.White;
             this.btnReservationPage.HoverState.Parent = this.btnReservationPage;
             this.btnReservationPage.Image = ((System.Drawing.Image)(resources.GetObject("btnReservationPage.Image")));
-            this.btnReservationPage.Location = new System.Drawing.Point(1556, 48);
+            this.btnReservationPage.Location = new System.Drawing.Point(1435, 48);
             this.btnReservationPage.Name = "btnReservationPage";
             this.btnReservationPage.ShadowDecoration.Parent = this.btnReservationPage;
             this.btnReservationPage.Size = new System.Drawing.Size(130, 45);
@@ -105,7 +126,7 @@
             this.btnBookRoomPage.ForeColor = System.Drawing.Color.White;
             this.btnBookRoomPage.HoverState.Parent = this.btnBookRoomPage;
             this.btnBookRoomPage.Image = ((System.Drawing.Image)(resources.GetObject("btnBookRoomPage.Image")));
-            this.btnBookRoomPage.Location = new System.Drawing.Point(1411, 48);
+            this.btnBookRoomPage.Location = new System.Drawing.Point(1274, 48);
             this.btnBookRoomPage.Name = "btnBookRoomPage";
             this.btnBookRoomPage.ShadowDecoration.Parent = this.btnBookRoomPage;
             this.btnBookRoomPage.Size = new System.Drawing.Size(130, 45);
@@ -167,6 +188,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScroll = true;
             this.ClientSize = new System.Drawing.Size(1902, 1033);
             this.Controls.Add(this.pnlMaindash);
             this.Controls.Add(this.pnlToppanel);
@@ -190,5 +212,6 @@
         private Guna.UI2.WinForms.Guna2Button btnOrderPage;
         private Guna.UI2.WinForms.Guna2Button btnReservationPage;
         private Guna.UI2.WinForms.Guna2Button btnBookRoomPage;
+        private Guna.UI2.WinForms.Guna2Button btnLogout;
     }
 }
