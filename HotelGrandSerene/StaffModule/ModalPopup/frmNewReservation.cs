@@ -269,10 +269,25 @@ namespace HotelGrandSerene.StaffModule.ModalPopup
                             // 3. Make sure nobody booked these rooms in the meantime
                             foreach (HoldInfo h in holds)
                             {
-                                using (SqlCommand cmd = new SqlCommand(@"
-                            SELECT COUNT(*) FROM RESERVATION WITH (UPDLOCK, HOLDLOCK)
-                            WHERE RoomID = @R AND Status <> 'Cancelled'
-                              AND CheckInDate < @Out AND CheckOutDate > @In", conn, tx))
+                                using (SqlCommand cmd = new SqlCommand(@"SELECT
+                                            CASE
+                                                WHEN EXISTS (
+                                                    SELECT 1
+                                                    FROM ROOM
+                                                    WHERE RoomID = @R
+                                                      AND Status IN ('Occupied', 'Maintenance', 'Reserved')
+                                                )
+                                                OR EXISTS (
+                                                    SELECT 1
+                                                    FROM RESERVATION WITH (UPDLOCK, HOLDLOCK)
+                                                    WHERE RoomID = @R
+                                                      AND (Status IS NULL OR Status <> 'Cancelled')
+                                                      AND CheckInDate < @Out
+                                                      AND CheckOutDate > @In
+                                                )
+                                                THEN 1
+                                                ELSE 0
+                                            END", conn, tx))
                                 {
                                     cmd.Parameters.AddWithValue("@R", h.RoomID);
                                     cmd.Parameters.AddWithValue("@In", h.CheckIn);

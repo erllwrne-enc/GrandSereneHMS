@@ -108,6 +108,12 @@
     <Compile Include="CustomerModule\ucCustomerpnl\ucRoomSelectionPage.Designer.cs">
       <DependentUpon>ucRoomSelectionPage.cs</DependentUpon>
     </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucRoomTypeCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="CustomerModule\ucCustomerpnl\ucRoomTypeCard.Designer.cs">
+      <DependentUpon>ucRoomTypeCard.cs</DependentUpon>
+    </Compile>
     <Compile Include="DatabaseAccess\CustomerBookingService.cs" />
     <Compile Include="DatabaseAccess\DatabaseBackupService.cs" />
     <Compile Include="DatabaseAccess\DatabaseHelper.cs" />
@@ -134,6 +140,8 @@
     </Compile>
     <Compile Include="LoginModule\PasswordHelper.cs" />
     <Compile Include="LoginModule\Roles.cs" />
+    <Compile Include="obj\Debug\.NETFramework,Version=v4.7.2.AssemblyAttributes.cs" />
+    <Compile Include="Program.cs" />
     <Compile Include="StaffModule\MainDocked\frmMainDashboard.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -218,7 +226,6 @@
     <Compile Include="LoginModule\frmLogin.Designer.cs">
       <DependentUpon>frmLogin.cs</DependentUpon>
     </Compile>
-    <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="StaffModule\UserControlNavigation\ucSuperAdmin.cs">
       <SubType>UserControl</SubType>
@@ -260,6 +267,33 @@
     <EmbeddedResource Include="LoginModule\frmCustomerLogin.resx">
       <DependentUpon>frmCustomerLogin.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="obj\Debug\GrandSereneHotel.DashboardModule.MainDocked.frmMainDashboard.resources" />
+    <EmbeddedResource Include="obj\Debug\GrandSereneHotel.LoginModule.frmCustomerLogin.resources" />
+    <EmbeddedResource Include="obj\Debug\GrandSereneHotel.LoginModule.frmLogin.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.frmCustomerModule.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.frmRoomSelection.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucCheckoutdetails.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucConfirmationPage.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucCustomerpnlx.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucCustomerReservation.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucFoodorder.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucGuest.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucRoomSelectionPage.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.CustomerModule.ucCustomerpnl.ucRoomTypeCard.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.DashboardModule.ModalPopup.frmNewCheckin.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.DashboardModule.UserControlNavigation.ucDashboard.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.DashboardModule.UserControlNavigation.ucFinance.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.DashboardModule.UserControlNavigation.ucReservation.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.DashboardModule.UserControlNavigation.ucRooms.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.DashboardModule.UserControlNavigation.ucStaff.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.LoginModule.frmAdministratorInitialize.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.LoginModule.frmCustomerRegistration.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.Properties.Resources.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.StaffModule.ModalPopup.frmAccountCreator.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.StaffModule.ModalPopup.frmMasterModifier.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.StaffModule.ModalPopup.frmNewReservation.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.StaffModule.ModalPopup.frmRoomSelection.resources" />
+    <EmbeddedResource Include="obj\Debug\HotelGrandSerene.StaffModule.UserControlNavigation.ucSuperAdmin.resources" />
     <EmbeddedResource Include="StaffModule\MainDocked\frmMainDashboard.resx">
       <DependentUpon>frmMainDashboard.cs</DependentUpon>
       <SubType>Designer</SubType>
@@ -314,6 +348,13 @@
       <DependentUpon>ucSuperAdmin.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="app.manifest" />
+    <None Include="bin\Debug\HotelGrandSerene.exe.config" />
+    <None Include="obj\Debug\DesignTimeResolveAssemblyReferences.cache" />
+    <None Include="obj\Debug\DesignTimeResolveAssemblyReferencesInput.cache" />
+    <None Include="obj\Debug\HotelGra.6A4B852C.Up2Date" />
+    <None Include="obj\Debug\HotelGrandSerene.csproj.AssemblyReference.cache" />
+    <None Include="obj\Debug\HotelGrandSerene.csproj.CoreCompileInputs.cache" />
+    <None Include="obj\Debug\HotelGrandSerene.csproj.GenerateResource.cache" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -331,7 +372,14 @@
     <Folder Include="Resources\Rooms\" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="bin\Debug\Guna.UI2.dll" />
+    <Content Include="bin\Debug\HotelGrandSerene.exe" />
+    <Content Include="bin\Debug\HotelGrandSerene.pdb" />
     <Content Include="Libraries\Guna.UI2.dll" />
+    <Content Include="obj\Debug\HotelGrandSerene.csproj.FileListAbsolute.txt" />
+    <Content Include="obj\Debug\HotelGrandSerene.exe" />
+    <Content Include="obj\Debug\HotelGrandSerene.pdb" />
+    <Content Include="obj\Debug\TempPE\Properties.Resources.Designer.cs.dll" />
     <None Include="Resources\shopping-cart-icon-design-template-free-vector.jpg" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

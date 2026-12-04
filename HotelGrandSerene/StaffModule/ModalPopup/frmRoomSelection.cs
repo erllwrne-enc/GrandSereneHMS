@@ -107,8 +107,57 @@ namespace HotelGrandSerene.StaffModule.ModalPopup
         #region --- UI Setup & Filters ---
         private void SetupDatePickers()
         {
-            if (dtpCheckIn != null) { dtpCheckIn.Value = checkInDate; dtpCheckIn.Format = DateTimePickerFormat.Long; dtpCheckIn.ValueChanged += (s, e) => { checkInDate = dtpCheckIn.Value; ApplyFilters(); }; }
-            if (dtpCheckOut != null) { dtpCheckOut.Value = checkOutDate; dtpCheckOut.Format = DateTimePickerFormat.Long; dtpCheckOut.ValueChanged += (s, e) => { checkOutDate = dtpCheckOut.Value; ApplyFilters(); }; }
+            DateTime today = DateTime.Today;
+
+            // Remove past dates from check-in.
+            if (checkInDate.Date < today)
+                checkInDate = today;
+
+            // Check-out must be at least one day after check-in.
+            if (checkOutDate.Date <= checkInDate.Date)
+                checkOutDate = checkInDate.Date.AddDays(1);
+
+            if (dtpCheckIn != null)
+            {
+                dtpCheckIn.Value = checkInDate;
+                dtpCheckIn.MinDate = today;
+                dtpCheckIn.Format = DateTimePickerFormat.Long;
+
+                dtpCheckIn.ValueChanged += (s, e) =>
+                {
+                    checkInDate = dtpCheckIn.Value.Date;
+
+                    UpdateCheckOutMinimum();
+
+                    ApplyFilters();
+                };
+            }
+
+            if (dtpCheckOut != null)
+            {
+                dtpCheckOut.Value = checkOutDate;
+                dtpCheckOut.MinDate = checkInDate.Date.AddDays(1);
+                dtpCheckOut.Format = DateTimePickerFormat.Long;
+
+                dtpCheckOut.ValueChanged += (s, e) =>
+                {
+                    checkOutDate = dtpCheckOut.Value.Date;
+                    ApplyFilters();
+                };
+            }
+        }
+
+        private void UpdateCheckOutMinimum()
+        {
+            DateTime minimumCheckOut = checkInDate.Date.AddDays(1);
+
+            if (dtpCheckOut.Value.Date < minimumCheckOut)
+            {
+                dtpCheckOut.Value = minimumCheckOut;
+            }
+
+            dtpCheckOut.MinDate = minimumCheckOut;
+            checkOutDate = dtpCheckOut.Value.Date;
         }
 
         private void SetupRoomGrid()
@@ -149,6 +198,11 @@ namespace HotelGrandSerene.StaffModule.ModalPopup
 
         private void ApplyFilters()
         {
+            if (checkInDate.Date < DateTime.Today ||
+            checkOutDate.Date <= checkInDate.Date)
+            {
+                return;
+            }
             string type = cmbRoomType?.SelectedItem?.ToString() == "All Types" ? "" : cmbRoomType?.SelectedItem?.ToString() ?? "";
             string status = cmbRoomStatus?.SelectedItem?.ToString() == "All Statuses" ? "" : cmbRoomStatus?.SelectedItem?.ToString() ?? "";
             LoadRoomData("", type, status, checkInDate, checkOutDate);
@@ -166,12 +220,37 @@ namespace HotelGrandSerene.StaffModule.ModalPopup
                 {
                     conn.Open();
                     string query = @"SELECT r.RoomNumber, rt.TypeName, r.Floor, r.Status, rt.PricePerNight
-                                     FROM ROOM r INNER JOIN ROOM_TYPE rt ON r.RoomTypeID = rt.RoomTypeID
-                                     WHERE (@FNum = '' OR r.RoomNumber LIKE '%' + @FNum + '%')
-                                       AND (@FType = '' OR rt.TypeName = @FType)
-                                       AND (@FStatus = '' OR r.Status = @FStatus)
-                                       AND NOT EXISTS (SELECT 1 FROM RESERVATION res WHERE res.RoomID = r.RoomID AND (res.Status IS NULL OR res.Status != 'Cancelled') AND res.CheckInDate < @CheckOut AND res.CheckOutDate > @CheckIn)
-                                     ORDER BY r.RoomNumber ASC";
+                                    FROM ROOM r
+                                    INNER JOIN ROOM_TYPE rt
+                                        ON r.RoomTypeID = rt.RoomTypeID
+                                    WHERE (@FNum = '' OR r.RoomNumber LIKE '%' + @FNum + '%')
+                                      AND (@FType = '' OR rt.TypeName = @FType)
+                                      AND (@FStatus = '' OR r.Status = @FStatus)
+
+                                      -- Do not show occupied or maintenance rooms.
+                                      AND r.Status NOT IN ('Occupied', 'Maintenance', 'Reserved')
+
+                                      -- Exclude rooms with overlapping reservations.
+                                      AND NOT EXISTS (
+                                          SELECT 1
+                                          FROM RESERVATION res
+                                          WHERE res.RoomID = r.RoomID
+                                            AND (res.Status IS NULL OR res.Status <> 'Cancelled')
+                                            AND res.CheckInDate < @CheckOut
+                                            AND res.CheckOutDate > @CheckIn
+                                      )
+
+                                      -- Exclude rooms temporarily held by other users.
+                                      AND NOT EXISTS (
+                                          SELECT 1
+                                          FROM TEMP_RESERVATION_HOLD h
+                                          WHERE h.RoomID = r.RoomID
+                                            AND h.CreatedAt >= DATEADD(MINUTE, -30, GETDATE())
+                                            AND h.CheckInDate < @CheckOut
+                                            AND h.CheckOutDate > @CheckIn
+                                      )
+
+                                    ORDER BY r.RoomNumber ASC;";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {

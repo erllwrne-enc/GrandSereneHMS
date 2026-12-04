@@ -239,7 +239,6 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                 FROM dbo.RESERVATION
                 WHERE CustomerID = @CustomerID
                     AND Status = 'Confirmed'
-                    AND CheckInDate <= CAST(GETDATE() AS DATE)
                     AND CheckOutDate > CAST(GETDATE() AS DATE)
                 ORDER BY CheckInDate DESC;";
 

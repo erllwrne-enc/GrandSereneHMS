@@ -949,7 +949,8 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                                     CheckInDate,
                                     CheckOutDate,
                                     NumberOfGuests,
-                                    Status
+                                    Status,
+                                    BookingSource
                                 )
                                 VALUES
                                 (
@@ -959,7 +960,8 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                                     @CheckInDate,
                                     @CheckOutDate,
                                     @NumberOfGuests,
-                                    @Status
+                                    @Status,
+                                    @BookingSource
                                 );
 
                                 SELECT CAST(SCOPE_IDENTITY() AS INT);";
@@ -1067,6 +1069,8 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
 
                                     command.Parameters.Add("@Status", SqlDbType.VarChar, 20)
                                         .Value = "Pending";
+                                    command.Parameters.Add("@BookingSource", SqlDbType.VarChar, 20)
+                                        .Value = "Customer";
 
                                     // Retrieve the generated ReservationID.
                                     reservationID = Convert.ToInt32(command.ExecuteScalar());
@@ -1109,26 +1113,7 @@ namespace HotelGrandSerene.CustomerModule.ucCustomerpnl
                                     command.ExecuteNonQuery();
                                 }
 
-
-                                // Mark the reservation as confirmed
-                                // after the simulated payment succeeds.
-                                string confirmReservationQuery = @"
-                                    UPDATE dbo.RESERVATION
-                                    SET Status = @Status
-                                    WHERE ReservationID = @ReservationID;";
-
-                                using (SqlCommand command =
-                                    new SqlCommand(confirmReservationQuery, connection, transaction))
-                                {
-                                    command.Parameters.Add("@Status", SqlDbType.VarChar, 20)
-                                        .Value = "Confirmed";
-
-                                    command.Parameters.Add("@ReservationID", SqlDbType.Int)
-                                        .Value = reservationID;
-
-                                    command.ExecuteNonQuery();
-                                }
-
+                             
                                 // Mark the payment as paid.
                                 string confirmPaymentQuery = @"
                                     UPDATE dbo.PAYMENT
